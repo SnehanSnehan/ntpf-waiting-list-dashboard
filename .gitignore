@@ -1,0 +1,13 @@
+# Power BI local cache and temp files
+.pbi/
+**/.pbi/
+*.pbix.tmp
+*.pbids.bak
+~$*
+*.tmp
+
+# OS and editor files
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
