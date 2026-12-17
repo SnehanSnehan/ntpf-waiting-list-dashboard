@@ -1,0 +1,26 @@
+table Dim_Hospital
+	lineageTag: 1a39c932-25d2-4bf6-a706-47411e4a7c1b
+
+	column Hospital
+		dataType: string
+		lineageTag: 65c2093b-cfd3-4c92-a999-aeec20299128
+		summarizeBy: none
+		sourceColumn: Hospital
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Hospital = m
+		mode: import
+		source =
+				let
+				    // one row per hospital, taken from the clean fact table
+				    Source = Fact_WaitingByHospital,
+				    Hospitals = Table.Distinct(Table.SelectColumns(Source, {"Hospital"})),
+				    Sorted = Table.Sort(Hospitals, {{"Hospital", Order.Ascending}})
+				in
+				    Sorted
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

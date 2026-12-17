@@ -1,0 +1,75 @@
+table Dim_Date
+	lineageTag: c050ee4c-7b9b-4ac4-8c35-7dd133eeec33
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: d mmm yyyy
+		lineageTag: 2761ede1-f8de-4322-8738-a7880301fb95
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: 5c0fde9b-685d-4a43-b631-e6d6daf80048
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: 1e2e835c-59b2-4aca-8333-db8bbba99176
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		formatString: 0
+		lineageTag: f1440c00-d1fb-4cf6-a3fb-dbfa7c3a0efe
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Month Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Name'
+		lineageTag: 65fb236a-a364-4895-a7a4-b1c12c2f4a5b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Name]
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year-Month
+		lineageTag: c1fb809d-c248-4cde-bb89-7127b4fab653
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year-Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Date = calculated
+		mode: import
+		source =
+				
+				VAR FirstDay = DATE(YEAR(MIN(Fact_WaitingByHospital[Snapshot Date])), 1, 1)
+				VAR LastDay = DATE(YEAR(MAX(Fact_WaitingByHospital[Snapshot Date])), 12, 31)
+				RETURN
+				ADDCOLUMNS(
+				    CALENDAR(FirstDay, LastDay),
+				    "Year", YEAR([Date]),
+				    "Quarter", "Q" & QUARTER([Date]),
+				    "Month Number", MONTH([Date]),
+				    "Month Name", FORMAT([Date], "mmm"),
+				    "Year-Month", FORMAT([Date], "yyyy-mm")
+				)
+
+	annotation PBI_Id = aeb15456338f4df7b764a13ed76bf964
+

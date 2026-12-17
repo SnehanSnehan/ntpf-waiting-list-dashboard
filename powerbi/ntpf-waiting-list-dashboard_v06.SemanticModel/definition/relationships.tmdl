@@ -1,0 +1,32 @@
+relationship AutoDetected_cd8b2dd5-b87e-429d-bdec-cc5d9c043e0c
+	fromColumn: Fact_WaitingByHospital.'Age Group'
+	toColumn: Dim_AgeGroup.'Age Group'
+
+relationship AutoDetected_fc138ccd-6a40-4b60-92e0-6ebb88bc5443
+	fromColumn: Fact_WaitingBySpecialty.'Age Group'
+	toColumn: Dim_AgeGroup.'Age Group'
+
+relationship AutoDetected_34a051a3-9bb3-4876-b4b6-35e6fd999b3c
+	fromColumn: Fact_WaitingByHospital.Hospital
+	toColumn: Dim_Hospital.Hospital
+
+relationship AutoDetected_ac0a84cd-60be-4fe7-bec7-bb25cf7b9a51
+	fromColumn: Fact_WaitingByHospital.'Time Waited'
+	toColumn: Dim_TimeBand.'Time Waited'
+
+relationship AutoDetected_253a372f-ab1d-4f49-8f6c-5d909a51fc5b
+	fromColumn: Fact_WaitingBySpecialty.'Time Waited'
+	toColumn: Dim_TimeBand.'Time Waited'
+
+relationship AutoDetected_f860ef86-99bf-4eff-a272-2ac748e4ba4e
+	fromColumn: Fact_WaitingBySpecialty.Specialty
+	toColumn: Dim_Specialty.Specialty
+
+relationship 3b546be9-0877-994c-9c0c-a11ff27ff960
+	fromColumn: Fact_WaitingByHospital.'Snapshot Date'
+	toColumn: Dim_Date.Date
+
+relationship c74ee49b-4688-720f-dfd1-dbddc3d1a9ea
+	fromColumn: Fact_WaitingBySpecialty.'Snapshot Date'
+	toColumn: Dim_Date.Date
+

@@ -1,0 +1,69 @@
+DEFINE
+MEASURE 'Key Measures'[Latest Snapshot Date] =
+    CALCULATE ( MAX ( Fact_WaitingByHospital[Snapshot Date] ), REMOVEFILTERS ( Dim_Hospital ), REMOVEFILTERS ( Dim_AgeGroup ), REMOVEFILTERS ( Dim_TimeBand ) )
+MEASURE 'Key Measures'[People Waiting] =
+    CALCULATE ( SUM ( Fact_WaitingByHospital[People Waiting] ), Fact_WaitingByHospital[Snapshot Date] = [Latest Snapshot Date] )
+MEASURE 'Key Measures'[Waiting Over 18 Months] =
+    CALCULATE ( [People Waiting], Dim_TimeBand[Long Wait] = "Yes" )
+MEASURE 'Key Measures'[Share Waiting Over 18 Months] =
+    DIVIDE ( [Waiting Over 18 Months], [People Waiting] )
+MEASURE 'Key Measures'[People Waiting Last Year] =
+    VAR SnapDate = [Latest Snapshot Date]
+    VAR MonthStart = DATE ( YEAR ( SnapDate ) - 1, MONTH ( SnapDate ), 1 )
+    VAR MonthEnd = EOMONTH ( MonthStart, 0 )
+    RETURN
+        IF (
+            NOT ISBLANK ( SnapDate ),
+            CALCULATE ( SUM ( Fact_WaitingByHospital[People Waiting] ), REMOVEFILTERS ( Dim_Date ), Dim_Date[Date] >= MonthStart, Dim_Date[Date] <= MonthEnd )
+        )
+MEASURE 'Key Measures'[People Waiting Last Month] =
+    VAR SnapDate = [Latest Snapshot Date]
+    VAR MonthStart = DATE ( YEAR ( SnapDate ), MONTH ( SnapDate ) - 1, 1 )
+    VAR MonthEnd = EOMONTH ( MonthStart, 0 )
+    RETURN
+        IF (
+            NOT ISBLANK ( SnapDate ),
+            CALCULATE ( SUM ( Fact_WaitingByHospital[People Waiting] ), REMOVEFILTERS ( Dim_Date ), Dim_Date[Date] >= MonthStart, Dim_Date[Date] <= MonthEnd )
+        )
+MEASURE 'Key Measures'[Change vs Last Year] =
+    IF ( ISBLANK ( [People Waiting Last Year] ), BLANK (), [People Waiting] - [People Waiting Last Year] )
+MEASURE 'Key Measures'[Change vs Last Year %] =
+    DIVIDE ( [People Waiting] - [People Waiting Last Year], [People Waiting Last Year] )
+MEASURE 'Key Measures'[Change vs Last Month] =
+    IF ( ISBLANK ( [People Waiting Last Month] ), BLANK (), [People Waiting] - [People Waiting Last Month] )
+MEASURE 'Key Measures'[People Waiting (Specialty)] =
+    CALCULATE ( SUM ( Fact_WaitingBySpecialty[People Waiting] ), Fact_WaitingBySpecialty[Snapshot Date] = [Latest Snapshot Date] )
+MEASURE 'Key Measures'[Waiting Over 18 Months (Specialty)] =
+    CALCULATE ( [People Waiting (Specialty)], Dim_TimeBand[Long Wait] = "Yes" )
+MEASURE 'Key Measures'[Share Waiting Over 18 Months (Specialty)] =
+    DIVIDE ( [Waiting Over 18 Months (Specialty)], [People Waiting (Specialty)] )
+MEASURE 'Key Measures'[People Waiting Last Month (Specialty)] =
+    VAR SnapDate = [Latest Snapshot Date]
+    VAR MonthStart = DATE ( YEAR ( SnapDate ), MONTH ( SnapDate ) - 1, 1 )
+    VAR MonthEnd = EOMONTH ( MonthStart, 0 )
+    RETURN
+        IF (
+            NOT ISBLANK ( SnapDate ),
+            CALCULATE ( SUM ( Fact_WaitingBySpecialty[People Waiting] ), REMOVEFILTERS ( Dim_Date ), Dim_Date[Date] >= MonthStart, Dim_Date[Date] <= MonthEnd )
+        )
+MEASURE 'Key Measures'[Change vs Last Month (Specialty)] =
+    IF ( ISBLANK ( [People Waiting Last Month (Specialty)] ), BLANK (), [People Waiting (Specialty)] - [People Waiting Last Month (Specialty)] )
+MEASURE 'Key Measures'[Longest-Wait Specialty] =
+    VAR NamedSpecialties =
+        ADDCOLUMNS (
+            FILTER ( VALUES ( Dim_Specialty[Specialty] ), NOT CONTAINSSTRING ( Dim_Specialty[Specialty], "Small Volume" ) ),
+            "Over18", [Waiting Over 18 Months (Specialty)]
+        )
+    RETURN
+        MAXX ( TOPN ( 1, NamedSpecialties, [Over18], DESC ), Dim_Specialty[Specialty] )
+MEASURE 'Key Measures'[Specialties Listed] =
+    DISTINCTCOUNT ( Dim_Specialty[Specialty] )
+MEASURE 'Key Measures'[Hospitals Listed] =
+    DISTINCTCOUNT ( Dim_Hospital[Hospital] )
+MEASURE 'Key Measures'[Data As-Of Label] =
+    "Source: NTPF Inpatient/Day Case waiting list. Data as of " & FORMAT ( [Latest Snapshot Date], "d mmmm yyyy" )
+MEASURE 'Key Measures'[Specialty Trend Title] =
+    "People waiting by month: " & SELECTEDVALUE ( Dim_Specialty[Specialty], "all specialties" )
+
+EVALUATE
+ROW ( "Latest", [Latest Snapshot Date], "Waiting", [People Waiting], "Over 18m", [Waiting Over 18 Months], "Share", [Share Waiting Over 18 Months], "Last year", [People Waiting Last Year], "Last month", [People Waiting Last Month], "Longest", [Longest-Wait Specialty] )

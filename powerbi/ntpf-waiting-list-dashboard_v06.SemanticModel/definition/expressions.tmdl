@@ -1,0 +1,50 @@
+expression Raw_Files =
+		let
+		    Source = Folder.Files("D:\ntpf-waiting-list-dashboard\data\raw")
+		in
+		    Source
+	lineageTag: f03039f9-e966-495b-91b5-e6225961d509
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Raw_Hospital =
+		let
+		    // all the csv files found in data/raw
+		    Source = Raw_Files,
+		    // keep only the hospital tables (file name contains IPDCNational01)
+		    Hospital_Files = Table.SelectRows(Source, each Text.Contains([Name], "IPDCNational01")),
+		    // read each csv and use its first row as the headers
+		    Parsed = Table.AddColumn(Hospital_Files, "Data", each
+		        Table.PromoteHeaders(
+		            Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		            [PromoteAllScalars = true])),
+		    // stack the three yearly tables into one
+		    Combined = Table.Combine(Parsed[Data])
+		in
+		    Combined
+	lineageTag: 139bd41f-e00a-44a3-9577-b6803248268d
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Raw_Specialty =
+		let
+		    Source = Raw_Files,
+		    // keep only the specialty tables (file name contains IPDCNational02)
+		    Specialty_Files = Table.SelectRows(Source, each Text.Contains([Name], "IPDCNational02")),
+		    Parsed = Table.AddColumn(Specialty_Files, "Data", each
+		        Table.PromoteHeaders(
+		            Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		            [PromoteAllScalars = true])),
+		    Combined = Table.Combine(Parsed[Data])
+		in
+		    Combined
+	lineageTag: e83e081a-5f03-423d-be39-9cbd4052b0b8
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

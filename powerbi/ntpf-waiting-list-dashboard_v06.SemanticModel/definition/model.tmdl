@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Raw_Files","Raw_Hospital","Raw_Specialty","Fact_WaitingByHospital","Fact_WaitingBySpecialty","Dim_Hospital","Dim_Specialty","Dim_TimeBand","Dim_AgeGroup"]
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","DevMode"]
+
+ref table Fact_WaitingByHospital
+ref table Fact_WaitingBySpecialty
+ref table Dim_Hospital
+ref table Dim_Specialty
+ref table Dim_TimeBand
+ref table Dim_AgeGroup
+ref table Dim_Date
+ref table 'Key Measures'
+
+ref cultureInfo en-US
+

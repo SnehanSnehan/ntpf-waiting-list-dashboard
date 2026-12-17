@@ -1,0 +1,35 @@
+table Dim_Specialty
+	lineageTag: ce23c704-dd13-47fc-83d7-b069c3b27921
+
+	column Specialty
+		dataType: string
+		lineageTag: e87304f6-bd23-4de4-80c2-4b5080034901
+		summarizeBy: none
+		sourceColumn: Specialty
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Specialty Type'
+		dataType: string
+		lineageTag: cc77aded-d5b1-4371-8cef-3e902a2f02f3
+		summarizeBy: none
+		sourceColumn: Specialty Type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Specialty = m
+		mode: import
+		source =
+				let
+				    Source = Fact_WaitingBySpecialty,
+				    Specialties = Table.Distinct(Table.SelectColumns(Source, {"Specialty"})),
+				    Sorted = Table.Sort(Specialties, {{"Specialty", Order.Ascending}}),
+				    // NTPF groups tiny specialties together, so keep them out of "longest wait" rankings later
+				    Typed = Table.AddColumn(Sorted, "Specialty Type", each if Text.StartsWith([Specialty], "Small Volume") then "Small volume group" else "Named specialty", type text)
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

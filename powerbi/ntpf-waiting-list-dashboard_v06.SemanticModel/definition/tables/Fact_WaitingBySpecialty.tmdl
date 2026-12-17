@@ -1,0 +1,81 @@
+table Fact_WaitingBySpecialty
+	lineageTag: 49e435a8-3dba-40e7-85ea-bf7aa7b918e0
+
+	column 'Snapshot Date'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 4426c73f-71b8-4b2b-82ad-26cc05e59194
+		summarizeBy: none
+		sourceColumn: Snapshot Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Age Group'
+		dataType: string
+		isHidden
+		lineageTag: 36345bbe-cdd0-45bd-8748-8d333c33a400
+		summarizeBy: none
+		sourceColumn: Age Group
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Specialty
+		dataType: string
+		isHidden
+		lineageTag: ab67bcb3-a375-4704-9cb6-2d17f804458b
+		summarizeBy: none
+		sourceColumn: Specialty
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Time Waited'
+		dataType: string
+		isHidden
+		lineageTag: 56ebd42a-751d-4376-82d3-37f3ab693c10
+		summarizeBy: none
+		sourceColumn: Time Waited
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'People Waiting'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7950c04a-40b9-432d-9e01-bee438b22055
+		summarizeBy: sum
+		sourceColumn: People Waiting
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_WaitingBySpecialty = m
+		mode: import
+		source =
+				let
+				    Source = Raw_Specialty,
+				    NoBlanks = Table.SelectRows(Source, each [ArchiveDate] <> null and [ArchiveDate] <> ""),
+				    Trimmed = Table.TransformColumns(NoBlanks, {{"Adult_Child", Text.Trim, type text}, {"Speciality", Text.Trim, type text}}),
+				    Kept = Table.SelectColumns(Trimmed, {"ArchiveDate", "Adult_Child", "Speciality", "0-6 Months", "6-12 Months", "12-18 Months", "18 Months +"}),
+				    DateFixed = Table.TransformColumnTypes(Kept, {{"ArchiveDate", type date}}, "en-IE"),
+				    NoCommas = Table.ReplaceValue(DateFixed, ",", "", Replacer.ReplaceText, {"0-6 Months", "6-12 Months", "12-18 Months", "18 Months +"}),
+				    Counts = Table.TransformColumnTypes(NoCommas, {{"0-6 Months", Int64.Type}, {"6-12 Months", Int64.Type}, {"12-18 Months", Int64.Type}, {"18 Months +", Int64.Type}}),
+				    Unpivoted = Table.UnpivotOtherColumns(Counts, {"ArchiveDate", "Adult_Child", "Speciality"}, "Time Waited", "People Waiting"),
+				    Deduped = Table.Distinct(Unpivoted, {"ArchiveDate", "Adult_Child", "Speciality", "Time Waited"}),
+				    // NTPF spells it Speciality, the dashboard will say Specialty
+				    Renamed = Table.RenameColumns(Deduped, {{"ArchiveDate", "Snapshot Date"}, {"Adult_Child", "Age Group"}, {"Speciality", "Specialty"}})
+				in
+				    Renamed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
