@@ -1,0 +1,87 @@
+table Fact_WaitingByHospital
+	lineageTag: d2b2493b-64ec-4b74-9300-7595fac11030
+
+	column 'Snapshot Date'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: c10de46a-ea4f-4fa3-9891-cb89fb3c7438
+		summarizeBy: none
+		sourceColumn: Snapshot Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Age Group'
+		dataType: string
+		isHidden
+		lineageTag: a49e92d8-c467-40c3-9399-094c9ef54688
+		summarizeBy: none
+		sourceColumn: Age Group
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hospital
+		dataType: string
+		isHidden
+		lineageTag: 941c0210-9711-4ebb-b794-a3bcf86254a8
+		summarizeBy: none
+		sourceColumn: Hospital
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Time Waited'
+		dataType: string
+		isHidden
+		lineageTag: fa1627f8-d12c-4664-bede-d3cd58da85f0
+		summarizeBy: none
+		sourceColumn: Time Waited
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'People Waiting'
+		dataType: int64
+		formatString: 0
+		lineageTag: e139ae13-210b-4d95-8b61-bc26b083a424
+		summarizeBy: sum
+		sourceColumn: People Waiting
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_WaitingByHospital = m
+		mode: import
+		source =
+				let
+				    Source = Raw_Hospital,
+				    // drop any blank rows, just in case
+				    NoBlanks = Table.SelectRows(Source, each [ArchiveDate] <> null and [ArchiveDate] <> ""),
+				    // trim stray spaces from the text columns
+				    Trimmed = Table.TransformColumns(NoBlanks, {{"Adult_Child", Text.Trim, type text}, {"HospitalName", Text.Trim, type text}}),
+				    // keep only what we need (Total is dropped on purpose, see docs/data-sources.md)
+				    Kept = Table.SelectColumns(Trimmed, {"ArchiveDate", "Adult_Child", "HospitalName", "0-6 Months", "6-12 Months", "12-18 Months", "18 Months +"}),
+				    // dates are day/month/year text, so use the Irish locale
+				    DateFixed = Table.TransformColumnTypes(Kept, {{"ArchiveDate", type date}}, "en-IE"),
+				    // counts like "5,109" have commas, take them out first
+				    NoCommas = Table.ReplaceValue(DateFixed, ",", "", Replacer.ReplaceText, {"0-6 Months", "6-12 Months", "12-18 Months", "18 Months +"}),
+				    Counts = Table.TransformColumnTypes(NoCommas, {{"0-6 Months", Int64.Type}, {"6-12 Months", Int64.Type}, {"12-18 Months", Int64.Type}, {"18 Months +", Int64.Type}}),
+				    // one row per time band instead of four columns
+				    Unpivoted = Table.UnpivotOtherColumns(Counts, {"ArchiveDate", "Adult_Child", "HospitalName"}, "Time Waited", "People Waiting"),
+				    // every snapshot, age group, hospital and band should appear only once
+				    Deduped = Table.Distinct(Unpivoted, {"ArchiveDate", "Adult_Child", "HospitalName", "Time Waited"}),
+				    Renamed = Table.RenameColumns(Deduped, {{"ArchiveDate", "Snapshot Date"}, {"Adult_Child", "Age Group"}, {"HospitalName", "Hospital"}})
+				in
+				    Renamed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

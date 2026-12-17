@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "ntpf-waiting-list-dashboard_v06"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "addb47ff-7e08-4a12-a9b5-70383c455bd0"
+  }
+}

@@ -1,0 +1,23 @@
+table Dim_AgeGroup
+	lineageTag: 7b6a17c5-88df-4284-9fff-92dcc66c6a59
+
+	column 'Age Group'
+		dataType: string
+		lineageTag: 2af23a16-f92c-4086-a9b2-a562c84966fa
+		summarizeBy: none
+		sourceColumn: Age Group
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_AgeGroup = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [#"Age Group" = text], {{"Adult"}, {"Child"}})
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,9 @@
+DEFINE
+MEASURE 'Key Measures'[People Waiting] =
+    VAR SnapDate = [Latest Snapshot Date]
+    RETURN CALCULATE ( SUM ( Fact_WaitingByHospital[People Waiting] ), Fact_WaitingByHospital[Snapshot Date] = SnapDate )
+MEASURE 'Key Measures'[People Waiting (Specialty)] =
+    VAR SnapDate = [Latest Snapshot Date]
+    RETURN CALCULATE ( SUM ( Fact_WaitingBySpecialty[People Waiting] ), Fact_WaitingBySpecialty[Snapshot Date] = SnapDate )
+
+EVALUATE ROW ( "Latest", [Latest Snapshot Date], "Waiting", [People Waiting], "Over18", [Waiting Over 18 Months], "Share", [Share Waiting Over 18 Months], "LastYear", [People Waiting Last Year], "LastMonth", [People Waiting Last Month], "Longest", [Longest-Wait Specialty], "SpecWaiting", [People Waiting (Specialty)] )

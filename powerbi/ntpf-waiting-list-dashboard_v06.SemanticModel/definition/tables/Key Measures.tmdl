@@ -1,0 +1,287 @@
+table 'Key Measures'
+	lineageTag: 4634a81c-26ac-4e6d-87dd-f1adc58fcb63
+
+	measure 'Latest Snapshot Date' = ```
+			
+			    CALCULATE ( MAX ( Fact_WaitingByHospital[Snapshot Date] ), REMOVEFILTERS ( Dim_Hospital ), REMOVEFILTERS ( Dim_AgeGroup ), REMOVEFILTERS ( Dim_TimeBand ) )
+			```
+		formatString: d mmmm yyyy
+		lineageTag: f236f568-fa16-499f-8e11-7c88f63270fe
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	measure 'People Waiting' = ```
+			
+			    VAR SnapDate = [Latest Snapshot Date]
+			    RETURN CALCULATE ( SUM ( Fact_WaitingByHospital[People Waiting] ), Fact_WaitingByHospital[Snapshot Date] = SnapDate )
+			```
+		lineageTag: 4c7f8cab-bb51-4002-a67d-1f9e03199799
+
+		formatStringDefinition = IF ( ABS ( [People Waiting] ) >= 1000, "#\,##0", "0" )
+
+	measure 'Waiting Over 18 Months' = ```
+			
+			    CALCULATE ( [People Waiting], Dim_TimeBand[Long Wait] = "Yes" )
+			```
+		lineageTag: 9dc6ff75-e03b-469b-aa42-65b7d9de5229
+
+		formatStringDefinition = IF ( ABS ( [Waiting Over 18 Months] ) >= 1000, "#\,##0", "0" )
+
+	measure 'Share Waiting Over 18 Months' = ```
+			
+			    DIVIDE ( [Waiting Over 18 Months], [People Waiting] )
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 507b8f9a-12f6-4d82-a8a0-b73c88d4eb25
+
+	measure 'People Waiting Last Year' = ```
+			
+			    VAR SnapDate = [Latest Snapshot Date]
+			    VAR MonthStart = DATE ( YEAR ( SnapDate ) - 1, MONTH ( SnapDate ), 1 )
+			    VAR MonthEnd = EOMONTH ( MonthStart, 0 )
+			    RETURN
+			        IF (
+			            NOT ISBLANK ( SnapDate ),
+			            CALCULATE ( SUM ( Fact_WaitingByHospital[People Waiting] ), REMOVEFILTERS ( Dim_Date ), Dim_Date[Date] >= MonthStart, Dim_Date[Date] <= MonthEnd )
+			        )
+			```
+		lineageTag: 7a147b98-35a7-422c-93c7-eb5f0e4823fb
+
+		formatStringDefinition = IF ( ABS ( [People Waiting Last Year] ) >= 1000, "#\,##0", "0" )
+
+	measure 'People Waiting Last Month' = ```
+			
+			    VAR SnapDate = [Latest Snapshot Date]
+			    VAR MonthStart = DATE ( YEAR ( SnapDate ), MONTH ( SnapDate ) - 1, 1 )
+			    VAR MonthEnd = EOMONTH ( MonthStart, 0 )
+			    RETURN
+			        IF (
+			            NOT ISBLANK ( SnapDate ),
+			            CALCULATE ( SUM ( Fact_WaitingByHospital[People Waiting] ), REMOVEFILTERS ( Dim_Date ), Dim_Date[Date] >= MonthStart, Dim_Date[Date] <= MonthEnd )
+			        )
+			```
+		lineageTag: 734784ed-095a-450c-91ba-d5f6b5ec67f2
+
+		formatStringDefinition = IF ( ABS ( [People Waiting Last Month] ) >= 1000, "#\,##0", "0" )
+
+	measure 'Change vs Last Year' = ```
+			
+			    IF ( ISBLANK ( [People Waiting Last Year] ), BLANK (), [People Waiting] - [People Waiting Last Year] )
+			```
+		lineageTag: c994c999-d5c1-41fb-a934-e723948fd4cd
+
+		formatStringDefinition = IF ( ABS ( [Change vs Last Year] ) >= 1000, "#\,##0", "0" )
+
+	measure 'Change vs Last Year %' = ```
+			
+			    DIVIDE ( [People Waiting] - [People Waiting Last Year], [People Waiting Last Year] )
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 570389be-8c3f-4692-bb61-d88688ffccea
+
+	measure 'Change vs Last Month' = ```
+			
+			    IF ( ISBLANK ( [People Waiting Last Month] ), BLANK (), [People Waiting] - [People Waiting Last Month] )
+			```
+		lineageTag: eaa04913-f0b9-4275-9d27-3cd7a5041db0
+
+		formatStringDefinition = IF ( ABS ( [Change vs Last Month] ) >= 1000, "#\,##0", "0" )
+
+	measure 'People Waiting (Specialty)' = ```
+			
+			    VAR SnapDate = [Latest Snapshot Date]
+			    RETURN CALCULATE ( SUM ( Fact_WaitingBySpecialty[People Waiting] ), Fact_WaitingBySpecialty[Snapshot Date] = SnapDate )
+			```
+		lineageTag: 703124df-d83e-4baf-9aea-2ba9a695852d
+
+		formatStringDefinition = IF ( ABS ( [People Waiting (Specialty)] ) >= 1000, "#\,##0", "0" )
+
+	measure 'Waiting Over 18 Months (Specialty)' = ```
+			
+			    CALCULATE ( [People Waiting (Specialty)], Dim_TimeBand[Long Wait] = "Yes" )
+			```
+		lineageTag: 0da157a1-63e9-46eb-b875-13bd32b12431
+
+		formatStringDefinition = IF ( ABS ( [Waiting Over 18 Months (Specialty)] ) >= 1000, "#\,##0", "0" )
+
+	measure 'Share Waiting Over 18 Months (Specialty)' = ```
+			
+			    DIVIDE ( [Waiting Over 18 Months (Specialty)], [People Waiting (Specialty)] )
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 86b6eef8-1d1c-4a8d-a908-f3adde81ae67
+
+	measure 'People Waiting Last Month (Specialty)' = ```
+			
+			    VAR SnapDate = [Latest Snapshot Date]
+			    VAR MonthStart = DATE ( YEAR ( SnapDate ), MONTH ( SnapDate ) - 1, 1 )
+			    VAR MonthEnd = EOMONTH ( MonthStart, 0 )
+			    RETURN
+			        IF (
+			            NOT ISBLANK ( SnapDate ),
+			            CALCULATE ( SUM ( Fact_WaitingBySpecialty[People Waiting] ), REMOVEFILTERS ( Dim_Date ), Dim_Date[Date] >= MonthStart, Dim_Date[Date] <= MonthEnd )
+			        )
+			```
+		lineageTag: 7d5f4e31-1ae8-4fc2-b2eb-72d27a818625
+
+		formatStringDefinition = IF ( ABS ( [People Waiting Last Month (Specialty)] ) >= 1000, "#\,##0", "0" )
+
+	measure 'Change vs Last Month (Specialty)' = ```
+			
+			    IF ( ISBLANK ( [People Waiting Last Month (Specialty)] ), BLANK (), [People Waiting (Specialty)] - [People Waiting Last Month (Specialty)] )
+			```
+		lineageTag: 4e8aa4b1-ec56-4646-9734-ba8fe449749d
+
+		formatStringDefinition = IF ( ABS ( [Change vs Last Month (Specialty)] ) >= 1000, "#\,##0", "0" )
+
+	measure 'Longest-Wait Specialty' = ```
+			MAXX ( TOPN ( 1, VALUES ( Dim_Specialty[Specialty] ), [Ranked Long-Wait Share], DESC ), IF ( NOT ISBLANK ( [Ranked Long-Wait Share] ), Dim_Specialty[Specialty] ) )
+			```
+		lineageTag: 47081fbf-4ba1-472d-a963-6a074127f304
+
+	measure 'Specialties Listed' = ```
+			
+			    DISTINCTCOUNT ( Dim_Specialty[Specialty] )
+			```
+		lineageTag: eb269860-5055-4c38-9915-84d33ea02691
+
+		formatStringDefinition = IF ( ABS ( [Specialties Listed] ) >= 1000, "#\,##0", "0" )
+
+	measure 'Hospitals Listed' = ```
+			
+			    DISTINCTCOUNT ( Dim_Hospital[Hospital] )
+			```
+		lineageTag: 3c1fb489-4872-4ad0-b03f-7303f34cc4ec
+
+		formatStringDefinition = IF ( ABS ( [Hospitals Listed] ) >= 1000, "#\,##0", "0" )
+
+	measure 'Data As-Of Label' = ```
+			
+			    "Source: NTPF Inpatient/Day Case waiting list. Data as of " & FORMAT ( [Latest Snapshot Date], "d mmmm yyyy" )
+			```
+		lineageTag: 24e99f33-483f-4e36-bc10-6c8b2b5ea37f
+
+	measure 'Specialty Trend Title' = ```
+			
+			    "People waiting by month: " & SELECTEDVALUE ( Dim_Specialty[Specialty], "all specialties" )
+			```
+		lineageTag: 95dcbbed-77a8-47aa-a790-e6553cebea45
+
+	measure 'Selected People Waiting' = ```
+			IF ( ISFILTERED ( Dim_Specialty[Specialty] ), [People Waiting (Specialty)], [People Waiting] )
+			```
+		lineageTag: 986236ba-eceb-4796-9dad-984f3a4c7744
+
+		formatStringDefinition = IF ( ABS ( [Selected People Waiting] ) >= 1000, "#\,##0", "0" )
+
+	measure 'Selected Share Over 18 Months' = ```
+			IF ( ISFILTERED ( Dim_Specialty[Specialty] ), [Share Waiting Over 18 Months (Specialty)], [Share Waiting Over 18 Months] )
+			```
+		formatString: 0.0%
+		lineageTag: a8353d21-c655-482f-9765-5c87908544ed
+
+	measure 'People Waiting Last Year (Specialty)' = ```
+			VAR SnapDate = [Latest Snapshot Date]
+			VAR MonthStart = DATE ( YEAR ( SnapDate ) - 1, MONTH ( SnapDate ), 1 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( SnapDate ),
+			        CALCULATE ( SUM ( Fact_WaitingBySpecialty[People Waiting] ), REMOVEFILTERS ( Dim_Date ), Dim_Date[Date] >= MonthStart, Dim_Date[Date] <= EOMONTH ( MonthStart, 0 ) )
+			    )
+			```
+		lineageTag: 32b89d26-7608-4262-ace5-b9eb8f710d7a
+
+		formatStringDefinition = IF ( ABS ( [People Waiting Last Year (Specialty)] ) >= 1000, "#\,##0", "0" )
+
+	measure 'Selected Change vs Last Year %' = ```
+			VAR PriorValue = IF ( ISFILTERED ( Dim_Specialty[Specialty] ), [People Waiting Last Year (Specialty)], [People Waiting Last Year] )
+			RETURN IF ( NOT ISBLANK ( PriorValue ), DIVIDE ( [Selected People Waiting] - PriorValue, PriorValue ) )
+			```
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: a913c94c-ccb4-4891-9314-46434edbfae6
+
+	measure 'Month Change Note' = ```
+			VAR PriorValue = IF ( ISFILTERED ( Dim_Specialty[Specialty] ), [People Waiting Last Month (Specialty)], [People Waiting Last Month] )
+			VAR Change = DIVIDE ( [Selected People Waiting] - PriorValue, PriorValue )
+			RETURN
+			    IF ( ISBLANK ( PriorValue ), "No earlier month to compare", IF ( Change < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( Change ), "0.0%" ) & " vs last month" )
+			```
+		lineageTag: 665932db-1fae-4721-9e60-7f965580e269
+
+	measure 'Share Change Note' = ```
+			VAR SnapDate = [Latest Snapshot Date]
+			VAR LastYear = DATE ( YEAR ( SnapDate ) - 1, MONTH ( SnapDate ), 1 )
+			VAR PriorValue = CALCULATE ( [Selected Share Over 18 Months], REMOVEFILTERS ( Dim_Date ), Dim_Date[Date] >= LastYear, Dim_Date[Date] <= EOMONTH ( LastYear, 0 ) )
+			VAR Points = ( [Selected Share Over 18 Months] - PriorValue ) * 100
+			RETURN
+			    IF ( ISBLANK ( PriorValue ), "No earlier year to compare", IF ( Points < 0, "▼ ", "▲ " ) & FORMAT ( ABS ( Points ), "0.0" ) & " points vs last year" )
+			```
+		lineageTag: eeb94b95-e334-42fa-b250-a47c74aacabc
+
+	measure 'Year Change Note' = ```
+			"Same month, previous year"
+			```
+		lineageTag: f60d2319-522b-40ab-b3bf-e911705dbfd3
+
+	measure 'Ranked Long-Wait Share' = ```
+			VAR ListSize = [People Waiting (Specialty)]
+			VAR IsSmallGroup = CONTAINSSTRING ( SELECTEDVALUE ( Dim_Specialty[Specialty] ), "Small Volume" )
+			RETURN IF ( ListSize >= 500 && NOT IsSmallGroup, [Share Waiting Over 18 Months (Specialty)] )
+			```
+		formatString: 0.0%
+		lineageTag: d9bf1194-05bf-4a44-a88e-fac60fb9571a
+
+	measure 'Longest-Wait Share Note' = ```
+			VAR Top1 = MAXX ( VALUES ( Dim_Specialty[Specialty] ), [Ranked Long-Wait Share] )
+			RETURN IF ( NOT ISBLANK ( Top1 ), FORMAT ( Top1, "0.0%" ) & " waiting over 18 months" )
+			```
+		lineageTag: 2022f9f8-4b4b-4c2b-aeb3-61900f4f0dd2
+
+	measure 'Specialty Bar Colour' = ```
+			VAR Longest = CALCULATE ( [Longest-Wait Specialty], ALLSELECTED ( Dim_Specialty ) )
+			RETURN IF ( SELECTEDVALUE ( Dim_Specialty[Specialty] ) = Longest, "#E4572E", "#0F6E8C" )
+			```
+		lineageTag: 7a6ad7ad-5028-4efb-8488-ebdcc99c3a2b
+
+	measure 'Hospital Bar Colour' = ```
+			VAR Biggest = MAXX ( ALLSELECTED ( Dim_Hospital[Hospital] ), [People Waiting] )
+			RETURN IF ( [People Waiting] = Biggest, "#E4572E", "#0F6E8C" )
+			```
+		lineageTag: c7eac4d3-7454-4b13-b62f-a0046f0f463f
+
+	measure 'Matrix Shade' = ```
+			IF (
+			    SELECTEDVALUE ( Dim_TimeBand[Long Wait] ) = "Yes" && HASONEVALUE ( Dim_Specialty[Specialty] ),
+			    IF ( [People Waiting (Specialty)] >= 1000, "#F2AB97", "#F9DBD2" )
+			)
+			```
+		lineageTag: a48f8e42-b7e2-4768-a63e-5d09e3fdcbdb
+
+	measure 'Absolute Monthly Move' = ```
+			ABS ( [Change vs Last Month (Specialty)] )
+			```
+		lineageTag: f101cb49-eda4-41fc-a79a-298fb7bea357
+
+		formatStringDefinition = IF ( ABS ( [Absolute Monthly Move] ) >= 1000, "#\,##0", "0" )
+
+	measure 'Movement Colour' = ```
+			IF ( [Change vs Last Month (Specialty)] > 0, "#B3361A", "#0F6E8C" )
+			```
+		lineageTag: 46be4763-b178-4dd2-b785-0dd0f025d951
+
+	column Dummy
+		isHidden
+		formatString: #,0
+		lineageTag: d4e6f29d-97f0-4ba5-9276-4f87f6fd5994
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Dummy]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Key Measures' = calculated
+		mode: import
+		source = ROW("Dummy", BLANK())
+
+	annotation PBI_Id = 663560128bc548c7b97d7e34a06d1334
+

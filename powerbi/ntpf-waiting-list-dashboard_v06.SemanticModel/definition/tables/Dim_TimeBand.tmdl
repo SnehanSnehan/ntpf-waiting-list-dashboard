@@ -1,0 +1,45 @@
+table Dim_TimeBand
+	lineageTag: d902e8c1-848d-41d5-8dcb-b8ebef2412e4
+
+	column 'Time Waited'
+		dataType: string
+		lineageTag: ba7f91b4-0d0e-4953-86c3-369350479863
+		summarizeBy: none
+		sourceColumn: Time Waited
+		sortByColumn: 'Band Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Band Order'
+		dataType: int64
+		formatString: 0
+		lineageTag: 90872bb1-6d5e-4136-b86a-72713d09910b
+		summarizeBy: sum
+		sourceColumn: Band Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Long Wait'
+		dataType: string
+		lineageTag: 51a4c3ed-6de0-4b21-92b7-a9658ae77068
+		summarizeBy: none
+		sourceColumn: Long Wait
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_TimeBand = m
+		mode: import
+		source =
+				let
+				    // four fixed bands, with a sort order so they never sort alphabetically
+				    Source = #table(
+				        type table [#"Time Waited" = text, #"Band Order" = Int64.Type, #"Long Wait" = text],
+				        {{"0-6 Months", 1, "No"}, {"6-12 Months", 2, "No"}, {"12-18 Months", 3, "No"}, {"18 Months +", 4, "Yes"}}
+				    )
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
