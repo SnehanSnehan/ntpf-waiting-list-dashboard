@@ -40,3 +40,12 @@ Option A (Clean clinical) stays. Positions, sizes, fonts and the palette stay th
 
 Not available in the data, so not built: hospital by specialty combined view, hospital group.
 Each page still shows source (NTPF) and the as-of date.
+
+## Changes made while building (Phase 6)
+| Spec | Built | Why |
+|---|---|---|
+| Stacked bar legend top left | Legend on the right | With the legend on top only six of the eight hospitals fitted |
+| Chart subtitles on the two bar charts | Unit moved into the title | Makes room for all eight rows |
+| KPI values 21 pt | 19 pt (15 pt for the specialty name) | The value and comparison line were clipped at 96 px |
+| Reset button linked to a bookmark | Power BI's "Clear all slicers" button action | Same result with nothing to maintain |
+| Longest-wait specialty | Ranked by share, specialties with 500 or more people | Very small lists give unstable percentages |
