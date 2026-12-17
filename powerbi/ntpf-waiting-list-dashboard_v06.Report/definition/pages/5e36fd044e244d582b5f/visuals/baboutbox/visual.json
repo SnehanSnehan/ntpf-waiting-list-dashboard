@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "baboutbox",
   "position": {
     "x": 360,
     "y": 180,
     "z": 9000,
-    "width": 560,
     "height": 360,
+    "width": 560,
     "tabOrder": 9000
   },
   "visual": {
@@ -23,7 +23,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
                       "fontSize": "11pt",
-                      "color": "#14212B"
+                      "color": "#14212b"
                     }
                   }
                 ]
@@ -35,7 +35,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",
-                      "color": "#14212B"
+                      "color": "#14212b"
                     }
                   }
                 ]
@@ -47,7 +47,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",
-                      "color": "#14212B"
+                      "color": "#14212b"
                     }
                   }
                 ]
@@ -59,7 +59,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",
-                      "color": "#14212B"
+                      "color": "#14212b"
                     }
                   }
                 ]
@@ -71,7 +71,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",
-                      "color": "#14212B"
+                      "color": "#14212b"
                     }
                   }
                 ]

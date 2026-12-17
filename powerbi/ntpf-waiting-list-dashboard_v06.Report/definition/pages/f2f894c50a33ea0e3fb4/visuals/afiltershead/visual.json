@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "afiltershead",
   "position": {
     "x": 40,
     "y": 108,
     "z": 1500,
-    "width": 168,
     "height": 30,
+    "width": 168,
     "tabOrder": 1500
   },
   "visual": {
@@ -23,7 +23,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
                       "fontSize": "11pt",
-                      "color": "#14212B"
+                      "color": "#14212b"
                     }
                   }
                 ]

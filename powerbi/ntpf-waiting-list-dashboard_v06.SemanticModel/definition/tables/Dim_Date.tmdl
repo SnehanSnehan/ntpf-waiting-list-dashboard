@@ -4,7 +4,7 @@ table Dim_Date
 
 	column Date
 		isKey
-		formatString: General Date
+		formatString: d mmm yyyy
 		lineageTag: 2761ede1-f8de-4322-8738-a7880301fb95
 		summarizeBy: none
 		isNameInferred

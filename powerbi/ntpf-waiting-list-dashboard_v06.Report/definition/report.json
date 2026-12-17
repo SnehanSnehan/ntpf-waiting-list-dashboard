@@ -33,6 +33,19 @@
           }
         }
       }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
     ]
   },
   "resourcePackages": [
@@ -52,11 +65,6 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "NTPF_Clean_Clinical15732307702164927.json",
-          "path": "NTPF_Clean_Clinical15732307702164927.json",
-          "type": "CustomTheme"
-        },
-        {
           "name": "kpi1-people.png",
           "path": "kpi1-people.png",
           "type": "Image"
@@ -75,6 +83,11 @@
           "name": "kpi4-pulse.png",
           "path": "kpi4-pulse.png",
           "type": "Image"
+        },
+        {
+          "name": "NTPF_Clean_Clinical15732307702164927.json",
+          "path": "NTPF_Clean_Clinical15732307702164927.json",
+          "type": "CustomTheme"
         }
       ]
     }

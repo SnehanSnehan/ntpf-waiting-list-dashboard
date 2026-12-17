@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json",
   "displayName": "Show data notes (Detail)",
   "name": "bbmshow",
   "options": {
@@ -10,7 +10,7 @@
     "suppressData": true
   },
   "explorationState": {
-    "version": "1.3",
+    "version": "1.0",
     "activeSection": "5e36fd044e244d582b5f",
     "sections": {
       "5e36fd044e244d582b5f": {
